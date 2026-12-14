@@ -86,10 +86,20 @@ export type RationDesk = {
   getData(): DeskData;
 };
 
-/** The data one desk keeps. Later features add slips here. */
+/** One ration that was handed out. The monthly report (feature 4) reads this list. */
+type RationRecord = {
+  cnic: string;
+  date: string; // "2026-12-14"
+  slip: string; // "SL-0001"
+  package: Record<Item, number>;
+};
+
+/** The data one desk keeps. */
 type DeskDataShape = {
   families: Family[];
   stock: Record<Item, number>;
+  rations: RationRecord[];
+  slipCounter: number;
 };
 
 /** Stock starts at 0 for every item we keep (R11). */
@@ -100,7 +110,7 @@ function emptyStock(): Record<Item, number> {
 }
 
 function emptyData(): DeskDataShape {
-  return { families: [], stock: emptyStock() };
+  return { families: [], stock: emptyStock(), rations: [], slipCounter: 0 };
 }
 
 function isFamilies(value: unknown): value is Family[] {
@@ -109,8 +119,8 @@ function isFamilies(value: unknown): value is Family[] {
 
 /**
  * Copies saved data into this desk. Data saved by an older version may have
- * no stock yet, and a bad number must never become a negative stock (R15):
- * anything missing or wrong stays at 0.
+ * no stock, rations or slip counter yet, and a bad number must never become
+ * a negative stock (R15): anything missing or wrong falls back to its start value.
  */
 function toDeskData(saved: DeskData): DeskDataShape {
   const value = (typeof saved === "object" && saved !== null ? saved : {}) as Record<string, unknown>;
@@ -123,9 +133,17 @@ function toDeskData(saved: DeskData): DeskDataShape {
       stock[item] = amount;
     }
   }
+  const rations = Array.isArray(value.rations) ? [...value.rations] : [];
+  const savedCounter = value.slipCounter;
+  const slipCounter =
+    typeof savedCounter === "number" && Number.isInteger(savedCounter) && savedCounter >= 0
+      ? savedCounter
+      : rations.length;
   return {
     families: isFamilies(value.families) ? [...value.families] : [],
     stock,
+    rations: rations as RationRecord[],
+    slipCounter,
   };
 }
 
@@ -221,8 +239,37 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       // Recomputed from the current stock every time, never stored (plan section 7).
       return ITEMS.filter((item) => data.stock[item] < LOW_STOCK[item]);
     },
-    distribute() {
-      throw new Error("Not built yet");
+    distribute(cnic, date) {
+      // Input check first: without a date like "2026-12-14" no month can be compared.
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        return { ok: false, error: "Date must look like 2026-12-14." };
+      }
+      // Check order (spec section 7): not registered, then status, then this month, then stock.
+      const wanted = cnic.trim();
+      const family = data.families.find((f) => f.cnic === wanted);
+      if (!family) {
+        return { ok: false, error: "This CNIC is not registered." };
+      }
+      if (family.status === "review") {
+        return {
+          ok: false,
+          error: "This family's status is review: a supervisor must check first. No ration yet.",
+        };
+      }
+      if (family.status === "not_eligible") {
+        return { ok: false, error: "This family's status is not eligible, so no ration is given." };
+      }
+      const month = date.slice(0, 7);
+      if (data.rations.some((r) => r.cnic === family.cnic && r.date.slice(0, 7) === month)) {
+        return { ok: false, error: "This family already received ration this month." };
+      }
+      // Task 3 adds the "not enough stock" check here (R19).
+      const pkg = packageFor(family.members);
+      // Task 3 reduces the stock by the package here (R20).
+      data.slipCounter += 1;
+      const slip = `SL-${String(data.slipCounter).padStart(4, "0")}`;
+      data.rations.push({ cnic: family.cnic, date, slip, package: { ...pkg } });
+      return { ok: true, slip, package: pkg };
     },
     getMonthlyReport() {
       throw new Error("Not built yet");
@@ -231,6 +278,8 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       return {
         families: data.families.map((f) => ({ ...f })),
         stock: { ...data.stock },
+        rations: data.rations.map((r) => ({ ...r, package: { ...r.package } })),
+        slipCounter: data.slipCounter,
       };
     },
   };
