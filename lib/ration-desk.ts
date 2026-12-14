@@ -121,10 +121,14 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     registerFamily(input) {
       const error = validate(input);
       if (error) return { ok: false, error };
+      const cnic = input.cnic.trim();
+      if (data.families.some((f) => f.cnic === cnic)) {
+        return { ok: false, error: "This CNIC is already registered." };
+      }
       const family: Family = {
         ...input,
         name: input.name.trim(),
-        cnic: input.cnic.trim(),
+        cnic,
         phone: input.phone.trim(),
         status: decideStatus(input),
       };
