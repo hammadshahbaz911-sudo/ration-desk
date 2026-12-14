@@ -263,9 +263,16 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       if (data.rations.some((r) => r.cnic === family.cnic && r.date.slice(0, 7) === month)) {
         return { ok: false, error: "This family already received ration this month." };
       }
-      // Task 3 adds the "not enough stock" check here (R19).
+      // Not enough stock: the whole ration is refused and nothing changes (R19).
       const pkg = packageFor(family.members);
-      // Task 3 reduces the stock by the package here (R20).
+      const short = ITEMS.filter((item) => data.stock[item] < pkg[item]);
+      if (short.length > 0) {
+        return { ok: false, error: `Not enough stock: ${short.join(", ")} is short. Add stock first.` };
+      }
+      // The shelf goes down by exactly the package (R20).
+      for (const item of ITEMS) {
+        data.stock[item] -= pkg[item];
+      }
       data.slipCounter += 1;
       const slip = `SL-${String(data.slipCounter).padStart(4, "0")}`;
       data.rations.push({ cnic: family.cnic, date, slip, package: { ...pkg } });
