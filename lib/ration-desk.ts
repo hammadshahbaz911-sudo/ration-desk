@@ -25,6 +25,30 @@ export const ITEM_UNITS: Record<Item, string> = {
   daal: "kg",
 };
 
+/**
+ * An item is running low when less is left than one Large package needs (R14).
+ * Exactly at this level is NOT low: one large family can still be served.
+ * PROPOSED in specs/02-stock/spec.md section 7, waiting for the client meeting.
+ */
+export const LOW_STOCK: Record<Item, number> = {
+  flour: 20,
+  rice: 10,
+  sugar: 4,
+  oil: 4,
+  daal: 4,
+};
+
+/** One Small package (1 to 4 members) and one Large package (5 or more) — R13. */
+export const PACKAGES = {
+  small: { flour: 10, rice: 5, sugar: 2, oil: 2, daal: 2 },
+  large: { flour: 20, rice: 10, sugar: 4, oil: 4, daal: 4 },
+} as const;
+
+/** The package a family of this size gets: Small for 1 to 4 members, Large for 5 or more (R13). */
+export function packageFor(members: number): Record<Item, number> {
+  return members >= 5 ? { ...PACKAGES.large } : { ...PACKAGES.small };
+}
+
 /** What the volunteer types when registering a family. */
 export type FamilyInput = {
   name: string;
@@ -194,7 +218,8 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       return { ...data.stock };
     },
     getLowStockItems() {
-      throw new Error("Not built yet");
+      // Recomputed from the current stock every time, never stored (plan section 7).
+      return ITEMS.filter((item) => data.stock[item] < LOW_STOCK[item]);
     },
     distribute() {
       throw new Error("Not built yet");
