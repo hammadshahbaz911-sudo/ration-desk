@@ -16,6 +16,15 @@ export type Area = (typeof AREAS)[number];
 export type Item = (typeof ITEMS)[number];
 export type Status = "eligible" | "review" | "not_eligible";
 
+/** The unit each item is counted in: kg for flour, rice, sugar and daal, litres for oil. */
+export const ITEM_UNITS: Record<Item, string> = {
+  flour: "kg",
+  rice: "kg",
+  sugar: "kg",
+  oil: "litres",
+  daal: "kg",
+};
+
 /** What the volunteer types when registering a family. */
 export type FamilyInput = {
   name: string;
@@ -53,18 +62,47 @@ export type RationDesk = {
   getData(): DeskData;
 };
 
-/** The data one desk keeps. Later features add stock and rations here. */
+/** The data one desk keeps. Later features add slips here. */
 type DeskDataShape = {
   families: Family[];
+  stock: Record<Item, number>;
 };
 
-function emptyData(): DeskDataShape {
-  return { families: [] };
+/** Stock starts at 0 for every item we keep (R11). */
+function emptyStock(): Record<Item, number> {
+  const stock = {} as Record<Item, number>;
+  for (const item of ITEMS) stock[item] = 0;
+  return stock;
 }
 
-function isDeskData(value: unknown): value is DeskDataShape {
-  if (typeof value !== "object" || value === null) return false;
-  return Array.isArray((value as { families?: unknown }).families);
+function emptyData(): DeskDataShape {
+  return { families: [], stock: emptyStock() };
+}
+
+function isFamilies(value: unknown): value is Family[] {
+  return Array.isArray(value);
+}
+
+/**
+ * Copies saved data into this desk. Data saved by an older version may have
+ * no stock yet, and a bad number must never become a negative stock (R15):
+ * anything missing or wrong stays at 0.
+ */
+function toDeskData(saved: DeskData): DeskDataShape {
+  const value = (typeof saved === "object" && saved !== null ? saved : {}) as Record<string, unknown>;
+  const stock = emptyStock();
+  const savedStock =
+    typeof value.stock === "object" && value.stock !== null ? (value.stock as Record<string, unknown>) : {};
+  for (const item of ITEMS) {
+    const amount = savedStock[item];
+    if (typeof amount === "number" && Number.isFinite(amount) && amount >= 0) {
+      stock[item] = amount;
+    }
+  }
+  return {
+    families: isFamilies(value.families) ? [...value.families] : [],
+    stock,
+  };
 }
 
 /** Checks the fields (R1 to R6). Returns a clear message, or null when all is well. */
@@ -117,7 +155,7 @@ export function maskCnic(cnic: string): string {
  */
 export function createRationDesk(saved?: DeskData): RationDesk {
   // Each desk keeps its own data: copy what was saved, never share it.
-  const data: DeskDataShape = isDeskData(saved) ? { families: [...saved.families] } : emptyData();
+  const data: DeskDataShape = toDeskData(saved);
 
   return {
     registerFamily(input) {
@@ -142,11 +180,18 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       const found = data.families.find((f) => f.cnic === wanted);
       return found ? { ...found } : undefined;
     },
-    addStock() {
-      throw new Error("Not built yet");
+    addStock(item, quantity) {
+      if (!(ITEMS as readonly string[]).includes(item)) {
+        return { ok: false, error: "We keep only flour, rice, sugar, oil and daal." };
+      }
+      if (!Number.isInteger(quantity) || quantity <= 0) {
+        return { ok: false, error: "Quantity must be a whole number above 0, like 50." };
+      }
+      data.stock[item as Item] += quantity;
+      return { ok: true };
     },
     getStock() {
-      throw new Error("Not built yet");
+      return { ...data.stock };
     },
     getLowStockItems() {
       throw new Error("Not built yet");
@@ -158,7 +203,10 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       throw new Error("Not built yet");
     },
     getData() {
-      return { families: data.families.map((f) => ({ ...f })) };
+      return {
+        families: data.families.map((f) => ({ ...f })),
+        stock: { ...data.stock },
+      };
     },
   };
 }
