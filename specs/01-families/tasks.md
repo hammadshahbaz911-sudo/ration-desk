@@ -9,4 +9,4 @@
 - [x] 3 (R7, R10): Build the duplicate-CNIC check and "save nothing on refusal" | Files: lib/ration-desk.ts | Done when: tests R7-a and R10-a pass, and no old test turned red
 - [x] 4 (R9): Build `maskCnic` | Files: lib/ration-desk.ts | Done when: tests R9-a and R9-b pass
 - [x] 5 (R1–R10): Build the families screen: form, status or error, family list with masked CNIC, save and load in the browser | Files: app/families/page.tsx, app/page.tsx, app/layout.tsx | Done when: registering works by hand, the list shows masked CNIC, data stays after refresh, and wrong inputs show one clear message
-- [ ] Last: run `npm test` and `npm run build`, set the spec status to Done | Done when: both are green
+- [x] Last: run `npm test` and `npm run build`, set the spec status to Done | Done when: both are green
