@@ -267,7 +267,7 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       const pkg = packageFor(family.members);
       const short = ITEMS.filter((item) => data.stock[item] < pkg[item]);
       if (short.length > 0) {
-        return { ok: false, error: `Not enough stock: ${short.join(", ")} is short. Add stock first.` };
+        return { ok: false, error: `Not enough stock: ${short.join(", ")}. Add stock first.` };
       }
       // The shelf goes down by exactly the package (R20).
       for (const item of ITEMS) {
