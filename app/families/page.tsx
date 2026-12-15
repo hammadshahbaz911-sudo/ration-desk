@@ -39,6 +39,12 @@ function statusLabel(status: Status): string {
   return "Not eligible";
 }
 
+function pillClass(status: Status): string {
+  if (status === "eligible") return "pill pill-eligible";
+  if (status === "review") return "pill pill-review";
+  return "pill pill-no";
+}
+
 function readFamilies(desk: RationDesk): Family[] {
   const data = desk.getData() as { families?: Family[] };
   return data.families ?? [];
@@ -95,33 +101,28 @@ export default function FamiliesPage() {
 
   function field(label: string, name: keyof Form, value: string, type = "text") {
     return (
-      <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+      <label className="field">
         {label}
         <input
           type={type}
           value={value}
           onChange={(e) => setForm({ ...form, [name]: e.target.value })}
-          style={{ padding: 6 }}
         />
       </label>
     );
   }
 
   return (
-    <main style={{ padding: "1rem", maxWidth: 720 }}>
+    <main className="section">
       <h1>Families</h1>
 
-      <form onSubmit={onSubmit} style={{ display: "grid", gap: 10, marginBottom: 16 }}>
+      <form onSubmit={onSubmit} className="form-grid">
         {field("Head of family name", "name", form.name)}
         {field("CNIC (42101-1234567-1)", "cnic", form.cnic)}
         {field("Phone (03001234567)", "phone", form.phone)}
-        <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+        <label className="field">
           Area
-          <select
-            value={form.area}
-            onChange={(e) => setForm({ ...form, area: e.target.value })}
-            style={{ padding: 6 }}
-          >
+          <select value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })}>
             {AREAS.map((area) => (
               <option key={area} value={area}>
                 {area}
@@ -131,7 +132,7 @@ export default function FamiliesPage() {
         </label>
         {field("Family members (1 to 20)", "members", form.members, "number")}
         {field("Monthly income (rupees)", "income", form.income, "number")}
-        <button type="submit" style={{ padding: 8, width: "fit-content" }}>
+        <button type="submit" className="btn" style={{ width: "fit-content", alignSelf: "end" }}>
           Register
         </button>
       </form>
@@ -139,11 +140,7 @@ export default function FamiliesPage() {
       {message && (
         <p
           role="status"
-          style={{
-            padding: "8px 12px",
-            background: message.kind === "ok" ? "#e6f6e6" : "#fdeaea",
-            border: `1px solid ${message.kind === "ok" ? "#7bc47f" : "#e28b8b"}`,
-          }}
+          className={message.kind === "ok" ? "alert alert-ok" : "alert alert-error"}
         >
           {message.text}
         </p>
@@ -151,30 +148,34 @@ export default function FamiliesPage() {
 
       <h2>Registered families ({families.length})</h2>
       {families.length === 0 ? (
-        <p>No families registered yet.</p>
+        <p className="empty">No families registered yet.</p>
       ) : (
-        <table border={1} cellPadding={6} style={{ borderCollapse: "collapse", width: "100%" }}>
-          <thead>
-            <tr style={{ background: "#f0f0f0", textAlign: "left" }}>
-              <th>Name</th>
-              <th>CNIC</th>
-              <th>Area</th>
-              <th>Members</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {families.map((family) => (
-              <tr key={family.cnic}>
-                <td>{family.name}</td>
-                <td>{maskCnic(family.cnic)}</td>
-                <td>{family.area}</td>
-                <td>{family.members}</td>
-                <td>{statusLabel(family.status)}</td>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>CNIC</th>
+                <th>Area</th>
+                <th>Members</th>
+                <th>Status</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {families.map((family) => (
+                <tr key={family.cnic}>
+                  <td>{family.name}</td>
+                  <td>{maskCnic(family.cnic)}</td>
+                  <td>{family.area}</td>
+                  <td>{family.members}</td>
+                  <td>
+                    <span className={pillClass(family.status)}>{statusLabel(family.status)}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </main>
   );

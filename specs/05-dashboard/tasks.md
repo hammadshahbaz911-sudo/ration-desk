@@ -6,6 +6,6 @@
 
 - [x] 1: Build the shared stylesheet (colors, top bar, tabs, cards, forms, buttons, tables, alerts) and put the top bar on it | Files: app/globals.css, app/layout.tsx | Done when: `npm run build` passes and every screen still works by hand
 - [x] 2: Build the single-page dashboard with the four tabs | Files: app/page.tsx | Done when: all four sections open from `/`, switch cleanly and share data (U1, U3)
-- [ ] 3: Move the four sections onto the shared styles (presentation only) | Files: app/families/page.tsx, app/stock/page.tsx, app/distribution/page.tsx, app/report/page.tsx | Done when: logic is untouched (tests stay 73/73) and the four screens look like one app
+- [x] 3: Move the four sections onto the shared styles (presentation only) | Files: app/families/page.tsx, app/stock/page.tsx, app/distribution/page.tsx, app/report/page.tsx | Done when: logic is untouched (tests stay 73/73) and the four screens look like one app
 - [ ] 4 (U1–U5): Hand-check the whole dashboard in the browser | Files: none | Done when: the plan section 6 checklist passes with zero console errors
 - [ ] Last: run `npm test` and `npm run build`, set the spec status to Done | Done when: both are green

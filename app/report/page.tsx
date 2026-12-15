@@ -52,9 +52,9 @@ export default function ReportPage() {
 
   if (!desk || month === "") {
     return (
-      <main style={{ padding: "1rem" }}>
+      <main className="section">
         <h1>Monthly report</h1>
-        <p>Loading…</p>
+        <p className="loading">Loading…</p>
       </main>
     );
   }
@@ -75,84 +75,96 @@ export default function ReportPage() {
   }
 
   return (
-    <main style={{ padding: "1rem", maxWidth: 720 }}>
+    <main className="section">
       <h1>Monthly report</h1>
 
-      <div style={{ display: "flex", gap: 10, alignItems: "end", marginBottom: 16 }}>
-        <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+      <div className="form-row">
+        <label className="field">
           Month
-          <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} style={{ padding: 6 }} />
+          <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
         </label>
-        <button type="button" onClick={onDownload} style={{ padding: 8 }}>
+        <button type="button" className="btn" onClick={onDownload}>
           Download CSV
         </button>
       </div>
 
-      <h2>
-        Families served: <span role="status">{report.familiesServed}</span>
-      </h2>
+      <div className="stat-row">
+        <div>
+          <div className="label">Families served</div>
+          <span className="big-number" role="status">
+            {report.familiesServed}
+          </span>
+        </div>
+        <div className="muted">in {month}</div>
+      </div>
 
       <h2>Served by area</h2>
-      <table border={1} cellPadding={6} style={{ borderCollapse: "collapse", width: "100%" }}>
-        <thead>
-          <tr style={{ background: "#f0f0f0", textAlign: "left" }}>
-            <th>Area</th>
-            <th>Families</th>
-          </tr>
-        </thead>
-        <tbody>
-          {AREAS.map((area) => (
-            <tr key={area}>
-              <td>{area}</td>
-              <td>{report.byArea[area]}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      <h2>Stock used</h2>
-      <table border={1} cellPadding={6} style={{ borderCollapse: "collapse", width: "100%" }}>
-        <thead>
-          <tr style={{ background: "#f0f0f0", textAlign: "left" }}>
-            <th>Item</th>
-            <th>Used</th>
-            <th>Unit</th>
-          </tr>
-        </thead>
-        <tbody>
-          {ITEMS.map((one) => (
-            <tr key={one}>
-              <td>{show(one)}</td>
-              <td>{report.stockUsed[one]}</td>
-              <td>{ITEM_UNITS[one]}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      <h2>Eligible but not served ({report.notServed.length})</h2>
-      {report.notServed.length === 0 ? (
-        <p>Every eligible family was served this month.</p>
-      ) : (
-        <table border={1} cellPadding={6} style={{ borderCollapse: "collapse", width: "100%" }}>
+      <div className="table-wrap">
+        <table>
           <thead>
-            <tr style={{ background: "#f0f0f0", textAlign: "left" }}>
-              <th>Name</th>
-              <th>CNIC</th>
+            <tr>
+              <th>Area</th>
+              <th>Families</th>
             </tr>
           </thead>
           <tbody>
-            {report.notServed.map((cnic) => {
-              const family = families.find((f) => f.cnic === cnic);
-              return (
-                <tr key={cnic}>
-                  <td>{family?.name ?? ""}</td>
-                  <td>{maskCnic(cnic)}</td>
-                </tr>
-              );
-            })}
+            {AREAS.map((area) => (
+              <tr key={area}>
+                <td>{area}</td>
+                <td>{report.byArea[area]}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
+      </div>
+
+      <h2>Stock used</h2>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Used</th>
+              <th>Unit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ITEMS.map((one) => (
+              <tr key={one}>
+                <td>{show(one)}</td>
+                <td>{report.stockUsed[one]}</td>
+                <td>{ITEM_UNITS[one]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Eligible but not served ({report.notServed.length})</h2>
+      {report.notServed.length === 0 ? (
+        <p className="empty">Every eligible family was served this month.</p>
+      ) : (
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>CNIC</th>
+              </tr>
+            </thead>
+            <tbody>
+              {report.notServed.map((cnic) => {
+                const family = families.find((f) => f.cnic === cnic);
+                return (
+                  <tr key={cnic}>
+                    <td>{family?.name ?? ""}</td>
+                    <td>{maskCnic(cnic)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </main>
   );
