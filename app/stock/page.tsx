@@ -71,17 +71,13 @@ export default function StockPage() {
   }
 
   return (
-    <main style={{ padding: "1rem", maxWidth: 720 }}>
+    <main className="section">
       <h1>Stock</h1>
 
-      <form onSubmit={onSubmit} style={{ display: "flex", gap: 10, alignItems: "end", marginBottom: 16 }}>
-        <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+      <form onSubmit={onSubmit} className="form-row">
+        <label className="field">
           Item
-          <select
-            value={item}
-            onChange={(e) => setItem(e.target.value as Item)}
-            style={{ padding: 6 }}
-          >
+          <select value={item} onChange={(e) => setItem(e.target.value as Item)}>
             {ITEMS.map((one) => (
               <option key={one} value={one}>
                 {show(one)} ({ITEM_UNITS[one]})
@@ -89,16 +85,11 @@ export default function StockPage() {
             ))}
           </select>
         </label>
-        <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+        <label className="field">
           Quantity (whole number above 0)
-          <input
-            type="number"
-            value={quantity}
-            onChange={(e) => setQuantity(e.target.value)}
-            style={{ padding: 6 }}
-          />
+          <input type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
         </label>
-        <button type="submit" style={{ padding: 8 }}>
+        <button type="submit" className="btn">
           Add stock
         </button>
       </form>
@@ -106,85 +97,78 @@ export default function StockPage() {
       {message && (
         <p
           role="status"
-          style={{
-            padding: "8px 12px",
-            background: message.kind === "ok" ? "#e6f6e6" : "#fdeaea",
-            border: `1px solid ${message.kind === "ok" ? "#7bc47f" : "#e28b8b"}`,
-          }}
+          className={message.kind === "ok" ? "alert alert-ok" : "alert alert-error"}
         >
           {message.text}
         </p>
       )}
 
       {low.length > 0 && (
-        <p
-          role="alert"
-          style={{
-            padding: "8px 12px",
-            background: "#fff4e5",
-            border: "1px solid #e0a33e",
-          }}
-        >
+        <p role="alert" className="alert alert-warn">
           Running low: {low.map(show).join(", ")} — order more before distribution day.
         </p>
       )}
 
       <h2>On the shelf</h2>
       {stock === null ? (
-        <p>Loading…</p>
+        <p className="loading">Loading…</p>
       ) : (
-        <table border={1} cellPadding={6} style={{ borderCollapse: "collapse", width: "100%" }}>
-          <thead>
-            <tr style={{ background: "#f0f0f0", textAlign: "left" }}>
-              <th>Item</th>
-              <th>Left</th>
-              <th>Unit</th>
-              <th>Runs low below</th>
-            </tr>
-          </thead>
-          <tbody>
-            {ITEMS.map((one) => (
-              <tr key={one}>
-                <td>{show(one)}</td>
-                <td>{stock[one]}</td>
-                <td>{ITEM_UNITS[one]}</td>
-                <td>{LOW_STOCK[one]}</td>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Left</th>
+                <th>Unit</th>
+                <th>Runs low below</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {ITEMS.map((one) => (
+                <tr key={one}>
+                  <td>{show(one)}</td>
+                  <td>{stock[one]}</td>
+                  <td>{ITEM_UNITS[one]}</td>
+                  <td>{LOW_STOCK[one]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <h2>Packages for a family</h2>
-      <table border={1} cellPadding={6} style={{ borderCollapse: "collapse", width: "100%" }}>
-        <thead>
-          <tr style={{ background: "#f0f0f0", textAlign: "left" }}>
-            <th>Package</th>
-            <th>Family size</th>
-            {ITEMS.map((one) => (
-              <th key={one}>
-                {show(one)} ({ITEM_UNITS[one]})
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Small</td>
-            <td>1 to 4 members</td>
-            {ITEMS.map((one) => (
-              <td key={one}>{PACKAGES.small[one]}</td>
-            ))}
-          </tr>
-          <tr>
-            <td>Large</td>
-            <td>5 or more members</td>
-            {ITEMS.map((one) => (
-              <td key={one}>{PACKAGES.large[one]}</td>
-            ))}
-          </tr>
-        </tbody>
-      </table>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Package</th>
+              <th>Family size</th>
+              {ITEMS.map((one) => (
+                <th key={one}>
+                  {show(one)} ({ITEM_UNITS[one]})
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Small</td>
+              <td>1 to 4 members</td>
+              {ITEMS.map((one) => (
+                <td key={one}>{PACKAGES.small[one]}</td>
+              ))}
+            </tr>
+            <tr>
+              <td>Large</td>
+              <td>5 or more members</td>
+              {ITEMS.map((one) => (
+                <td key={one}>{PACKAGES.large[one]}</td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </main>
   );
 }

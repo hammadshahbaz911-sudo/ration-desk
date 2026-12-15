@@ -11,21 +11,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <nav
-          style={{
-            display: "flex",
-            gap: "1rem",
-            flexWrap: "wrap",
-            padding: "0.75rem 1rem",
-            borderBottom: "1px solid #ccc",
-            background: "#f5f5f5",
-          }}
-        >
-          <Link href="/">Home</Link>
-          <Link href="/families">Families</Link>
-          <Link href="/stock">Stock</Link>
-          <Link href="/distribution">Distribution</Link>
-          <Link href="/report">Report</Link>
+        <nav className="topbar">
+          <div className="topbar-inner">
+            <Link href="/" className="brand">
+              🍚 Ration Desk
+            </Link>
+            <div className="topbar-links">
+              <Link href="/">Home</Link>
+              <Link href="/families">Families</Link>
+              <Link href="/stock">Stock</Link>
+              <Link href="/distribution">Distribution</Link>
+              <Link href="/report">Report</Link>
+            </div>
+          </div>
         </nav>
         {children}
       </body>

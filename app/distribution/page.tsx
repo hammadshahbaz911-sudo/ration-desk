@@ -90,101 +90,96 @@ export default function DistributionPage() {
   }
 
   return (
-    <main style={{ padding: "1rem", maxWidth: 720 }}>
+    <main className="section">
       <h1>Distribution day</h1>
 
-      <form onSubmit={onSubmit} style={{ display: "flex", gap: 10, alignItems: "end", marginBottom: 16 }}>
-        <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+      <form onSubmit={onSubmit} className="form-row">
+        <label className="field">
           Family CNIC (42101-1234567-1)
           <input
             type="text"
             value={cnic}
             onChange={(e) => setCnic(e.target.value)}
             placeholder="42101-1234567-1"
-            style={{ padding: 6 }}
           />
         </label>
-        <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+        <label className="field">
           Date
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} style={{ padding: 6 }} />
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         </label>
-        <button type="submit" style={{ padding: 8 }}>
+        <button type="submit" className="btn">
           Give ration
         </button>
       </form>
 
       {error && (
-        <p role="alert" style={{ padding: "8px 12px", background: "#fdeaea", border: "1px solid #e28b8b" }}>
+        <p role="alert" className="alert alert-error">
           {error}
         </p>
       )}
 
       {slip && family && (
-        <div
-          role="status"
-          style={{
-            padding: 12,
-            background: "#e6f6e6",
-            border: "1px solid #7bc47f",
-            marginBottom: 16,
-          }}
-        >
-          <h2 style={{ marginTop: 0 }}>Slip {slip.slip}</h2>
-          <p style={{ margin: "4px 0" }}>
+        <div role="status" className="slip">
+          <h2>Slip {slip.slip}</h2>
+          <p>
             <strong>{family.name}</strong> — {maskCnic(family.cnic)} — {family.area} — {date}
           </p>
-          <p style={{ margin: "4px 0" }}>
+          <p>
             Package: {family.members >= 5 ? "Large" : "Small"} ({family.members} members)
           </p>
-          <table border={1} cellPadding={6} style={{ borderCollapse: "collapse" }}>
-            <thead>
-              <tr style={{ background: "#f0f0f0" }}>
-                {ITEMS.map((one) => (
-                  <th key={one}>
-                    {show(one)} ({ITEM_UNITS[one]})
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                {ITEMS.map((one) => (
-                  <td key={one}>{slip.package[one]}</td>
-                ))}
-              </tr>
-            </tbody>
-          </table>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  {ITEMS.map((one) => (
+                    <th key={one}>
+                      {show(one)} ({ITEM_UNITS[one]})
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  {ITEMS.map((one) => (
+                    <td key={one}>{slip.package[one]}</td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
       {low.length > 0 && (
-        <p role="alert" style={{ padding: "8px 12px", background: "#fff4e5", border: "1px solid #e0a33e" }}>
+        <p role="alert" className="alert alert-warn">
           Running low: {low.map(show).join(", ")} — order more before distribution day.
         </p>
       )}
 
       <h2>On the shelf</h2>
       {stock === null ? (
-        <p>Loading…</p>
+        <p className="loading">Loading…</p>
       ) : (
-        <table border={1} cellPadding={6} style={{ borderCollapse: "collapse", width: "100%" }}>
-          <thead>
-            <tr style={{ background: "#f0f0f0", textAlign: "left" }}>
-              <th>Item</th>
-              <th>Left</th>
-              <th>Unit</th>
-            </tr>
-          </thead>
-          <tbody>
-            {ITEMS.map((one) => (
-              <tr key={one}>
-                <td>{show(one)}</td>
-                <td>{stock[one]}</td>
-                <td>{ITEM_UNITS[one]}</td>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Left</th>
+                <th>Unit</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {ITEMS.map((one) => (
+                <tr key={one}>
+                  <td>{show(one)}</td>
+                  <td>{stock[one]}</td>
+                  <td>{ITEM_UNITS[one]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </main>
   );
