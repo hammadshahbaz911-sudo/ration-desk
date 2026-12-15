@@ -312,8 +312,33 @@ export function createRationDesk(saved?: DeskData): RationDesk {
 
 /**
  * Turns a monthly report into the CSV text the Download button saves (R26).
- * Pure function: same report and month in -> same text out, no browser needed to test it.
+ * Pure function: same report, month and families in -> same text out, no browser needed to test it.
+ * The families list is only used for the not-served names (spec section 7).
  */
-export function buildCsv(_report: MonthlyReport, _month: string): string {
-  throw new Error("Not built yet");
+export function buildCsv(
+  report: MonthlyReport,
+  month: string,
+  families: Array<{ cnic: string; name: string }> = [],
+): string {
+  const cell = (value: string | number): string => {
+    const text = String(value);
+    // A comma, quote or newline inside a value must be quoted so Excel keeps one column (spec section 5).
+    return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  };
+  const lines: string[] = [];
+  lines.push(`Ration report,${cell(month)}`);
+  lines.push(`Families served,${report.familiesServed}`);
+  lines.push("Area,Served");
+  for (const area of AREAS) lines.push(`${cell(area)},${report.byArea[area]}`);
+  lines.push("Item,Used");
+  for (const item of ITEMS) {
+    lines.push(`${cell(item.charAt(0).toUpperCase() + item.slice(1))},${report.stockUsed[item]}`);
+  }
+  lines.push("Not served");
+  lines.push("Name,CNIC");
+  for (const cnic of report.notServed) {
+    const family = families.find((f) => f.cnic === cnic);
+    lines.push(`${cell(family?.name ?? "")},${cell(maskCnic(cnic))}`);
+  }
+  return lines.join("\n");
 }

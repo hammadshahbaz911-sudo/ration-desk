@@ -34,7 +34,7 @@ Report result (shape from the contract):
 | Function | Input | Output | Rules |
 |---|---|---|---|
 | getMonthlyReport(month) | month like "2026-12" | familiesServed, byArea, stockUsed, notServed | R22–R25 |
-| buildCsv(report, month) (new helper) | report + month | the CSV text | R26 |
+| buildCsv(report, month, families) (new helper) | report + month + the families, so the not-served rows can show a name | the CSV text | R26 |
 | distribute / getFamily (features 1 and 3) | — | the records the report reads | R22, R25 |
 
 ## 5. Screens

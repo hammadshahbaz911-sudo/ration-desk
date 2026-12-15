@@ -185,7 +185,9 @@ describe("Feature 4: Monthly report", () => {
     serve(desk, "42101-3333333-3", "2026-12-20");
 
     const report = desk.getMonthlyReport("2026-12");
-    const csv = buildCsv(report, "2026-12");
+    const csv = buildCsv(report, "2026-12", [
+      { cnic: "42101-4444444-4", name: "Ali, Khan" },
+    ]);
     const lines = csv.split(/\r?\n/);
 
     // The same families-served number as the screen.
@@ -215,7 +217,7 @@ describe("Feature 4: Monthly report", () => {
   it("R26-b: a month with no data still produces a complete CSV with zeros", () => {
     const desk = newDesk(); // no families, no rations
     const report = desk.getMonthlyReport("2027-01");
-    const csv = buildCsv(report, "2027-01");
+    const csv = buildCsv(report, "2027-01", []);
     const lines = csv.split(/\r?\n/);
 
     expect(csv.length).toBeGreaterThan(0); // not an empty file
