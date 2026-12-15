@@ -278,8 +278,28 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       data.rations.push({ cnic: family.cnic, date, slip, package: { ...pkg } });
       return { ok: true, slip, package: pkg };
     },
-    getMonthlyReport() {
-      throw new Error("Not built yet");
+    getMonthlyReport(month) {
+      // Only the rations of the chosen month count (R22): "2026-12" matches the date's first 7 chars.
+      const inMonth = data.rations.filter((r) => r.date.slice(0, 7) === month);
+      const byArea = {} as Record<Area, number>;
+      for (const area of AREAS) byArea[area] = 0; // every area shows, even 0 (R23)
+      for (const ration of inMonth) {
+        const family = data.families.find((f) => f.cnic === ration.cnic);
+        if (family && (AREAS as readonly string[]).includes(family.area)) {
+          byArea[family.area as Area] += 1;
+        }
+      }
+      // Stock used: the sum of the packages that went out this month (R24).
+      const stockUsed = emptyStock();
+      for (const ration of inMonth) {
+        for (const item of ITEMS) stockUsed[item] += ration.package[item] ?? 0; // R24
+      }
+      // Eligible families that got nothing this month, in registration order (R25).
+      const servedThisMonth = new Set(inMonth.map((r) => r.cnic));
+      const notServed = data.families
+        .filter((f) => f.status === "eligible" && !servedThisMonth.has(f.cnic))
+        .map((f) => f.cnic);
+      return { familiesServed: inMonth.length, byArea, stockUsed, notServed };
     },
     getData() {
       return {
@@ -290,4 +310,37 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       };
     },
   };
+}
+
+/**
+ * Turns a monthly report into the CSV text the Download button saves (R26).
+ * Pure function: same report, month and families in -> same text out, no browser needed to test it.
+ * The families list is only used for the not-served names (spec section 7).
+ */
+export function buildCsv(
+  report: MonthlyReport,
+  month: string,
+  families: Array<{ cnic: string; name: string }> = [],
+): string {
+  const cell = (value: string | number): string => {
+    const text = String(value);
+    // A comma, quote or newline inside a value must be quoted so Excel keeps one column (spec section 5).
+    return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  };
+  const lines: string[] = [];
+  lines.push(`Ration report,${cell(month)}`);
+  lines.push(`Families served,${report.familiesServed}`);
+  lines.push("Area,Served");
+  for (const area of AREAS) lines.push(`${cell(area)},${report.byArea[area]}`);
+  lines.push("Item,Used");
+  for (const item of ITEMS) {
+    lines.push(`${cell(item.charAt(0).toUpperCase() + item.slice(1))},${report.stockUsed[item]}`);
+  }
+  lines.push("Not served");
+  lines.push("Name,CNIC");
+  for (const cnic of report.notServed) {
+    const family = families.find((f) => f.cnic === cnic);
+    lines.push(`${cell(family?.name ?? "")},${cell(maskCnic(cnic))}`);
+  }
+  return lines.join("\n");
 }
