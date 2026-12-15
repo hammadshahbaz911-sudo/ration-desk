@@ -287,9 +287,17 @@ export function createRationDesk(saved?: DeskData): RationDesk {
         const family = data.families.find((f) => f.cnic === ration.cnic);
         if (family && family.area in byArea) byArea[family.area] += 1;
       }
-      // Task 3 fills stockUsed (R24) and notServed (R25).
+      // Stock used: the sum of the packages that went out this month (R24).
       const stockUsed = emptyStock();
-      return { familiesServed: inMonth.length, byArea, stockUsed, notServed: [] };
+      for (const ration of inMonth) {
+        for (const item of ITEMS) stockUsed[item] += ration.package[item] ?? 0; // R24
+      }
+      // Eligible families that got nothing this month, in registration order (R25).
+      const servedThisMonth = new Set(inMonth.map((r) => r.cnic));
+      const notServed = data.families
+        .filter((f) => f.status === "eligible" && !servedThisMonth.has(f.cnic))
+        .map((f) => f.cnic);
+      return { familiesServed: inMonth.length, byArea, stockUsed, notServed };
     },
     getData() {
       return {
