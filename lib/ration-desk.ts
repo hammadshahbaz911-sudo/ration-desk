@@ -278,8 +278,18 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       data.rations.push({ cnic: family.cnic, date, slip, package: { ...pkg } });
       return { ok: true, slip, package: pkg };
     },
-    getMonthlyReport() {
-      throw new Error("Not built yet");
+    getMonthlyReport(month) {
+      // Only the rations of the chosen month count (R22): "2026-12" matches the date's first 7 chars.
+      const inMonth = data.rations.filter((r) => r.date.slice(0, 7) === month);
+      const byArea = {} as Record<Area, number>;
+      for (const area of AREAS) byArea[area] = 0; // every area shows, even 0 (R23)
+      for (const ration of inMonth) {
+        const family = data.families.find((f) => f.cnic === ration.cnic);
+        if (family && family.area in byArea) byArea[family.area] += 1;
+      }
+      // Task 3 fills stockUsed (R24) and notServed (R25).
+      const stockUsed = emptyStock();
+      return { familiesServed: inMonth.length, byArea, stockUsed, notServed: [] };
     },
     getData() {
       return {
