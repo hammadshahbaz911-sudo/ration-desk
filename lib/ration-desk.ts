@@ -291,3 +291,11 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     },
   };
 }
+
+/**
+ * Turns a monthly report into the CSV text the Download button saves (R26).
+ * Pure function: same report and month in -> same text out, no browser needed to test it.
+ */
+export function buildCsv(_report: MonthlyReport, _month: string): string {
+  throw new Error("Not built yet");
+}
