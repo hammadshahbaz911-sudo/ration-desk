@@ -285,7 +285,9 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       for (const area of AREAS) byArea[area] = 0; // every area shows, even 0 (R23)
       for (const ration of inMonth) {
         const family = data.families.find((f) => f.cnic === ration.cnic);
-        if (family && family.area in byArea) byArea[family.area] += 1;
+        if (family && (AREAS as readonly string[]).includes(family.area)) {
+          byArea[family.area as Area] += 1;
+        }
       }
       // Stock used: the sum of the packages that went out this month (R24).
       const stockUsed = emptyStock();
